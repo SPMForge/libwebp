@@ -752,8 +752,8 @@ def assemble_framework_bundle(
     (resources_dir / "Info.plist").write_bytes(framework_info_plist_bytes(definition.target_name))
 
     repo_root = Path(__file__).resolve().parents[1]
-    copying_source = repo_root / "COPYING"
-    patents_source = repo_root / "PATENTS"
+    copying_source = repo_root / "LICENSE"
+    patents_source = repo_root / "docs" / "how-to-build" / "PATENTS"
     if copying_source.exists():
         shutil.copy2(copying_source, resources_dir / "COPYING")
     if patents_source.exists():
@@ -801,8 +801,8 @@ def create_xcframeworks(
         arguments.extend(["-output", str(xcframework_dir)])
         run_command(arguments)
         repo_root = Path(__file__).resolve().parents[1]
-        copying_source = repo_root / "COPYING"
-        patents_source = repo_root / "PATENTS"
+        copying_source = repo_root / "LICENSE"
+        patents_source = repo_root / "docs" / "how-to-build" / "PATENTS"
         if copying_source.exists() and xcframework_dir.exists():
             shutil.copy2(copying_source, xcframework_dir / "COPYING")
         if patents_source.exists() and xcframework_dir.exists():
