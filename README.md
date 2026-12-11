@@ -208,7 +208,7 @@ Build prerequisites:
 
 ## License
 
-This repository and its distributed binary frameworks are licensed under the **BSD 3-Clause License** (see [COPYING](COPYING)) and the Additional IP Rights Grant (see [PATENTS](PATENTS)), identical to upstream [`webmproject/libwebp`](https://github.com/webmproject/libwebp).
+This repository and its distributed binary frameworks are licensed under the **BSD 3-Clause License** (see [LICENSE](LICENSE)) and the Additional IP Rights Grant (see [PATENTS](docs/how-to-build/PATENTS)), identical to upstream [`webmproject/libwebp`](https://github.com/webmproject/libwebp).
 
 ## Release Input Identity
 
