@@ -38,7 +38,7 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_*.py'
   resolve:
     name: Resolve
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     outputs:
       selection_mode: ${{ steps.release_tag.outputs.selection_mode }}
       release_channel: ${{ steps.release_tag.outputs.release_channel }}
