@@ -103,7 +103,7 @@ jobs:
     outputs:
       toolchain: ${{ steps.artifact_inventory.outputs.toolchain }}
     name: Build (libwebp)
-    runs-on: macos-15
+    runs-on: macos-latest
     env:
       REPOSITORY_OWNER: ${{ github.repository_owner }}
       REPOSITORY_NAME: ${{ github.event.repository.name }}
@@ -271,7 +271,7 @@ jobs:
       contents: read
   consumers:
     name: Validate Consumers
-    runs-on: macos-15
+    runs-on: macos-latest
     permissions:
       contents: read
     steps:

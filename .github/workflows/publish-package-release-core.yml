@@ -203,7 +203,7 @@ jobs:
       - verify
       - resolve
     if: needs.resolve.outputs.publication_mode != 'skip' && needs.resolve.outputs.publication_mode != 'metadata'
-    runs-on: macos-15
+    runs-on: macos-latest
     env:
       SPMFORGE_EXPECTED_UPSTREAM_COMMIT: ${{ needs.resolve.outputs.upstream_commit }}
       SPM_RELEASE_ENABLE_CCACHE: "1"
@@ -356,7 +356,7 @@ jobs:
       contents: read
   consumers:
     name: Validate Consumers
-    runs-on: macos-15
+    runs-on: macos-latest
     permissions:
       contents: read
     steps:
@@ -385,7 +385,7 @@ jobs:
       - build
       - consumers
     if: (always() && needs.resolve.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') && needs.resolve.outputs.publication_mode != 'skip' && needs.resolve.outputs.publication_mode != 'metadata') && (needs.consumers.result == 'success' || (needs.resolve.outputs.publication_mode == 'skip' && needs.consumers.result == 'skipped'))
-    runs-on: macos-15
+    runs-on: macos-latest
     env:
       REPOSITORY_OWNER: ${{ github.repository_owner }}
       REPOSITORY_NAME: ${{ github.event.repository.name }}
