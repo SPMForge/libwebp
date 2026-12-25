@@ -370,6 +370,19 @@ jobs:
           path: ${{ runner.temp }}/consumer-inputs
       - name: Run Debug and Release consumers
         run: python3 scripts/ci_artifacts.py consumers --root "$RUNNER_TEMP/consumer-inputs" --product "libwebp"
+      - name: Validate rendered Package.swift manifest
+        run: |
+          set -euo pipefail
+          checksums_json="$(find "$RUNNER_TEMP/consumer-inputs" -name checksums.json | head -n 1)"
+          test -n "${checksums_json}"
+          mkdir -p "$RUNNER_TEMP/consumer-manifest"
+          python3 scripts/spm_release.py render-package-swift \
+            --owner "${{ github.repository_owner }}" \
+            --repository "${{ github.event.repository.name }}" \
+            --tag "${{ needs.resolve.outputs.build_tag }}" \
+            --checksums-json "${checksums_json}" \
+            --output "$RUNNER_TEMP/consumer-manifest/Package.swift"
+          swift package dump-package --package-path "$RUNNER_TEMP/consumer-manifest" >/dev/null
     needs:
       - resolve
       - build
@@ -385,7 +398,7 @@ jobs:
       - build
       - consumers
     if: (always() && needs.resolve.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') && needs.resolve.outputs.publication_mode != 'skip' && needs.resolve.outputs.publication_mode != 'metadata') && (needs.consumers.result == 'success' || (needs.resolve.outputs.publication_mode == 'skip' && needs.consumers.result == 'skipped'))
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     env:
       REPOSITORY_OWNER: ${{ github.repository_owner }}
       REPOSITORY_NAME: ${{ github.event.repository.name }}
@@ -433,6 +446,7 @@ jobs:
             --package-repository "${REPOSITORY_NAME}"
             --github-repository "${GITHUB_REPOSITORY}"
             --github-output "${GITHUB_OUTPUT}"
+            --skip-swift-dump
           )
 
           if [[ -n "${{ needs.resolve.outputs.latest_package_tag }}" ]]; then

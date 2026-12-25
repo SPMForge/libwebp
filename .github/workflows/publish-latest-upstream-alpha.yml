@@ -4,7 +4,7 @@ run-name: Auto alpha publish from latest upstream stable
 
 on:
   schedule:
-    - cron: "37 23 * * *"
+    - cron: "43 8 * * *"
   workflow_dispatch:
 
 permissions:
