@@ -1468,6 +1468,7 @@ def render_and_validate_package_manifest(
     checksums_json_path: Path,
     metadata_dir: Path,
     validation_dir: Path,
+    skip_swift_dump: bool = False,
 ) -> str:
     checksums = validate_checksums_payload(json.loads(checksums_json_path.read_text(encoding="utf-8")))
     package_swift = render_package_swift(
@@ -1482,7 +1483,8 @@ def render_and_validate_package_manifest(
 
     validation_dir.mkdir(parents=True, exist_ok=True)
     (validation_dir / "Package.swift").write_text(package_swift, encoding="utf-8")
-    run_command(["swift", "package", "dump-package", "--package-path", str(validation_dir)])
+    if not skip_swift_dump:
+        run_command(["swift", "package", "dump-package", "--package-path", str(validation_dir)])
     return package_swift
 
 
@@ -1546,6 +1548,7 @@ def prepare_release_publication(
     package_owner: str,
     package_repository: str,
     github_repository: str,
+    skip_swift_dump: bool = False,
 ) -> PreparedReleasePublication:
     if selection_mode not in {"latest", "requested"}:
         raise ValueError(f"Unsupported selection_mode: {selection_mode}")
@@ -1568,6 +1571,7 @@ def prepare_release_publication(
         checksums_json_path=checksums_json_path,
         metadata_dir=metadata_dir,
         validation_dir=validation_dir,
+        skip_swift_dump=skip_swift_dump,
     )
     candidate_package_swift: str | None = None
 
@@ -1618,6 +1622,7 @@ def prepare_release_publication(
                 checksums_json_path=checksums_json_path,
                 metadata_dir=metadata_dir,
                 validation_dir=validation_dir,
+                skip_swift_dump=skip_swift_dump,
             )
 
     if final_remote_tag_exists and not final_remote_tag_commit:
@@ -1804,6 +1809,7 @@ def command_prepare_release_publication(args: argparse.Namespace) -> int:
         package_owner=args.package_owner,
         package_repository=args.package_repository,
         github_repository=args.github_repository,
+        skip_swift_dump=args.skip_swift_dump,
     )
     if args.github_output:
         write_github_outputs(
@@ -2095,6 +2101,7 @@ def build_parser() -> argparse.ArgumentParser:
     prepare_release_publication_parser.add_argument("--github-repository", required=True)
     prepare_release_publication_parser.add_argument("--github-output", default="")
     prepare_release_publication_parser.add_argument("--remote-tag-exists", action="store_true")
+    prepare_release_publication_parser.add_argument("--skip-swift-dump", action="store_true")
     prepare_release_publication_parser.set_defaults(func=command_prepare_release_publication)
 
     build_plan_parser = subparsers.add_parser(
