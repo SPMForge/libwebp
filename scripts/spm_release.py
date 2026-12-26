@@ -1622,6 +1622,7 @@ def prepare_release_publication(
                 checksums_json_path=checksums_json_path,
                 metadata_dir=metadata_dir,
                 validation_dir=validation_dir,
+                skip_swift_dump=skip_swift_dump,
             )
 
     if final_remote_tag_exists and not final_remote_tag_commit:

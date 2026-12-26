@@ -1825,5 +1825,57 @@ class WorkflowTopologyTests(unittest.TestCase):
         self.assertIn('--working-dir "${RUNNER_TEMP}/xcframework-build"', workflow_body)
         self.assertNotIn("https://github.com/webmproject/libwebp.git", workflow_body)
 
+    def test_prepare_release_publication_forwards_skip_swift_dump_on_retag(self):
+        module = load_spm_release_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            artifacts_dir = root / "artifacts"
+            metadata_dir = root / "metadata"
+            validation_dir = root / "validation"
+            artifacts_dir.mkdir()
+            metadata_dir.mkdir()
+            validation_dir.mkdir()
+            checksums_path = metadata_dir / "checksums.json"
+            checksums_path.write_text("{}\n", encoding="utf-8")
+
+            calls = []
+
+            def fake_run_command(args, **_kwargs):
+                calls.append(args)
+                raise AssertionError(f"unexpected command invocation: {args}")
+
+            with (
+                mock.patch.object(module, "run_command", side_effect=fake_run_command),
+                mock.patch.object(module, "validate_checksums_payload", return_value={
+                    d.target_name: "a" * 64
+                    for d in module.ARTIFACT_DEFINITIONS
+                }),
+                mock.patch.object(module, "read_optional_git_file", return_value="// different manifest\n"),
+                mock.patch.object(module.release_inputs, "tag_inputs_match", return_value=True),
+                mock.patch.object(module, "retag_release_archives") as mock_retag,
+                mock.patch.object(module, "render_package_swift", side_effect=lambda **kw: f"// tag={kw['tag']}\n"),
+            ):
+                result = module.prepare_release_publication(
+                    selection_mode="latest",
+                    release_channel="alpha",
+                    upstream_tag="v1.6.0",
+                    upstream_commit="b" * 40,
+                    build_tag="1.6.0-alpha.1",
+                    latest_package_tag="1.6.0-alpha.1",
+                    next_package_tag="1.6.0-alpha.2",
+                    remote_tag_exists=True,
+                    remote_tag_commit="c" * 40,
+                    artifacts_dir=artifacts_dir,
+                    metadata_dir=metadata_dir,
+                    validation_dir=validation_dir,
+                    package_owner="SPMForge",
+                    package_repository="libwebp",
+                    github_repository="SPMForge/libwebp",
+                    skip_swift_dump=True,
+                )
+            self.assertEqual(result.final_package_tag, "1.6.0-alpha.2")
+            mock_retag.assert_called_once()
+            self.assertEqual(calls, [])
+
 if __name__ == "__main__":
     unittest.main()
