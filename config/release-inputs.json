@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "4fa21912338357f89e4fd51cf2368325b59e9bd9",
+  "upstream_repository": "https://github.com/webmproject/libwebp.git",
+  "upstream_tag": "v1.6.0",
+  "wrapper_inputs_sha256": "c37f215cb60318c752395f50078290f07c3e46d74e1664136f147712ccc205a9"
+}
